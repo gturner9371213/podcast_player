@@ -1,0 +1,26 @@
+{
+  "name": "podcast_player",
+  "version": "1.0.0",
+  "description": "Podcast Player that allows the user to listen to podcast",
+  "homepage": "https://github.com/gturner9371213/podcast_player.get#readme",
+  "bugs": {
+    "url": "https://github.com/gturner9371213/podcast_player.get/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gturner9371213/podcast_player.get.git"
+  },
+  "license": "ISC",
+  "author": "Garrett Turner",
+  "type": "commonjs",
+  "main": "script.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "crypto-js": "^4.2.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "node-fetch": "^2.7.0"
+  }
+}
