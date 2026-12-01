@@ -3,3 +3,6 @@
 postman/
 
 node_modules/
+
+.env
+.env.*
