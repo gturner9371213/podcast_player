@@ -1,26 +1,63 @@
-
 <!DOCTYPE hmtl>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Podcast Player</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="style.css">
-    
+
 </head>
+
 <body>
-     <!-- navigation bar -->
-      <div class="nav-wrapper">
-      <nav class="nav">
-        <h1 class="nav-title">Podcast Player </h1>
-        <i class="fa-solid fa-podcast"></i>
-      </nav>
-      </div>
+    <!-- navigation bar -->
+    <div class="nav-wrapper">
+        <nav class="nav">
+            <h1 class="nav-title">Podcast Player </h1>
+            <i class="fa-solid fa-podcast"></i>
+        </nav>
+    </div>
+
+    <div class="page-wrapper">
+        <!-- search container -->
+        <div class="search-container">
+            <!-- search history  -->
+            <div class="custom-select">
+                <select name="searchHistory" id="searchHistory" title="Search History">
+                    <option value="">Select Previous Search</option>
+                </select>
+            </div>
+            <!-- Search Input -->
+            <input type="text" id="searchInput" placeholder="Search by Podcast / Topic">
+            <!-- Search Buttons -->
+             <div class="search-button">
+                <button  type= "button" id="searchButton">Search</button>
+                 <button  type= "button" id="resetButton">Clear History</button>
+             </div>
+        </div>
+
+
+        <!-- Main Container -->
+        <div class="main-container">
+
+        </div>
+
+        <!-- Player Container -->
+        <div class="player-container">
+            <div class="player">
+
+            </div>
+            <div class="queue"></div>
+        </div>
+
+    </div>
     <!-- script -->
-     <script src="script.js"></script>
-   
-    
-    
+    <script src="script.js"></script>
+
+
+
 </body>
+
 </html>
