@@ -6,7 +6,38 @@ html {
 body{
     margin: 0;
     min-height: 100vh;
-}   
+    background: #c9ced3;
+    font-family: 'League Spartan','sans-serif';
+} 
+
+.nav-wrapper{
+    height: 50px;
+    width:100%;
+    background:black
+}
+
+.nav{
+    display:flex;
+    align-items: center;
+    position:relative;
+    top: 12px; 
+}
+
+.nav-title{
+    font-size: 28px;
+    margin:0;
+    margin-left: 25px;
+    color: white;
+
+}
+.nav-wrapper i {
+    color:cadetblue;
+    font-size: 25px;
+    position: relative;
+    top:-2px;
+    left: 2px;
+
+}
 .test {
     color: blueviolet;
     margin: 10px;
