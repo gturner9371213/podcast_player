@@ -1,11 +1,11 @@
-<!DOCTYPE hmtl>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Podcast Player</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.2/css/all.min.css"
         crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="style.css">
 
@@ -16,7 +16,7 @@
     <div class="nav-wrapper">
         <nav class="nav">
             <h1 class="nav-title">Podcast Player </h1>
-            <i class="fa-solid fa-podcast"></i>
+            <i class="fas fa-podcast"></i>
         </nav>
     </div>
 
@@ -32,35 +32,172 @@
             <!-- Search Input -->
             <input type="text" id="searchInput" placeholder="Search by Podcast / Topic">
             <!-- Search Buttons -->
-             <div class="search-button">
-                <button  type= "button" id="searchButton">Search</button>
-                 <button  type= "button" id="resetButton">Clear History</button>
-             </div>
+            <div class="search-button">
+                <button type="button" id="searchButton">Search</button>
+                <button type="button" id="resetButton">Clear History</button>
+            </div>
         </div>
-
 
         <!-- Main Container -->
         <div class="main-container">
             <!-- loader -->
-             <div class="loader-container"> 
-                <i class="fa-solid fa-podcast"></i>
+            <div class="loader-container">
+                <i class="fas fa-podcast"></i>
             </div>
 
-        </div>
+            <!-- Cards Container (ONLY ONE) -->
+            <div class="cards-container">
+                <div class="card">
+                    <img src="./default-podcast.png" alt="Podcast Image">
+                    <div class="card-content">
+                        <h3>Podcast Title</h3>
+                        <p>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Assumenda voluptatem autem, ab
+                            veritatis temporibus at neque fuga dicta exercitationem nulla quas explicabo enim labore
+                            officiis culpa maiores minus? Vel, consectetur!</p>
+                        <p class="episode-count">Episode: 50</p>
+                        <p class="pub-date">Latest Episode: 12/5/2026</p>
+                    </div>
+                </div>
 
-        <!-- Player Container -->
+                <div class="card">
+                    <img src="./default-podcast.png" alt="Podcast Image">
+                    <div class="card-content">
+                        <h3>Podcast Title</h3>
+                        <p>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Assumenda voluptatem autem, ab
+                            veritatis temporibus at neque fuga dicta exercitationem nulla quas explicabo enim labore
+                            officiis culpa maiores minus? Vel, consectetur!</p>
+                        <p class="episode-count">Episode: 50</p>
+                        <p class="pub-date">Latest Episode: 12/5/2026</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <img src="./default-podcast.png" alt="Podcast Image">
+                    <div class="card-content">
+                        <h3>Podcast Title</h3>
+                        <p>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Assumenda voluptatem autem, ab
+                            veritatis temporibus at neque fuga dicta exercitationem nulla quas explicabo enim labore
+                            officiis culpa maiores minus? Vel, consectetur!</p>
+                        <p class="episode-count">Episode: 50</p>
+                        <p class="pub-date">Latest Episode: 12/5/2026</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <img src="./default-podcast.png" alt="Podcast Image">
+                    <div class="card-content">
+                        <h3>Podcast Title</h3>
+                        <p>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Assumenda voluptatem autem, ab
+                            veritatis temporibus at neque fuga dicta exercitationem nulla quas explicabo enim labore
+                            officiis culpa maiores minus? Vel, consectetur!</p>
+                        <p class="episode-count">Episode: 50</p>
+                        <p class="pub-date">Latest Episode: 12/5/2026</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <img src="./default-podcast.png" alt="Podcast Image">
+                    <div class="card-content">
+                        <h3>Podcast Title</h3>
+                        <p>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Assumenda voluptatem autem, ab
+                            veritatis temporibus at neque fuga dicta exercitationem nulla quas explicabo enim labore
+                            officiis culpa maiores minus? Vel, consectetur!</p>
+                        <p class="episode-count">Episode: 50</p>
+                        <p class="pub-date">Latest Episode: 12/5/2026</p>
+                    </div>
+                </div>
+            </div> <!-- End .cards-container -->
+        </div> <!-- End .main-container -->
+
+        <!-- Player Container (Now a direct sibling of .main-container) -->
         <div class="player-container">
             <div class="player">
+                <!-- image -->
+                <div class="img-container">
+                    <img id="image" src="./default-podcast.png" alt="Podcast Image">
+                </div>
+                <!-- Title Container -->
+                <div class="title-container">
+                    <h2 id="title">Podcast Title</h2>
+                    <h3 id="datePublished">Date Published</h3>
+                </div>
+                <!-- Audio Element -->
+                <audio id="player" src=""></audio>
+                <div class="controls-container">
+                    <!-- Progress -->
+                    <div class="progress-container" id="progress-container">
+                        <div class="progress" id="progress"></div>
+                        <div class="duration-wrapper">
+                            <span id="current-time">0:00</span>
+                            <span id="duration">0:00</span>
+                        </div>
+                    </div>
 
+                    <!-- Controls -->
+                    <div class="player-controls">
+                        <i class="fas fa-backward" id="prev" title="-15 seconds"></i>
+                        <i class="fas fa-play main-button" id="play" title="Play"></i>
+                        <i class="fas fa-forward" id="next" title="+15 seconds"></i>
+                    </div>
+                </div>
             </div>
-            <div class="queue"></div>
+            <!-- Queue -->
+            <div class="queue">
+                <div class="queue-item">
+                    <img src="default-podcast.png" alt="Episode Title">
+                    <div class="queue-content">
+                        <h3>This is going to the title of the episode of the Podcast</h3>
+                        <div class="icon-container">
+                            <i class="fa fa-play-circle mb-10" title="Play Podcast"></i>
+                            <i class="fas fa-trash-alt" title=""></i>
+                        </div>
+                    </div>
+                </div>
+                 <div class="queue-item">
+                    <img src="default-podcast.png" alt="Episode Title">
+                    <div class="queue-content">
+                        <h3>This is going to the title of the episode of the Podcast</h3>
+                        <div class="icon-container">
+                            <i class="fa fa-play-circle mb-10 " title="Play Podcast"></i>
+                            <i class="fas fa-trash-alt" title=""></i>
+                        </div>
+                    </div>
+                </div>
+                 <div class="queue-item">
+                    <img src="default-podcast.png" alt="Episode Title">
+                    <div class="queue-content">
+                        <h3>This is going to the title of the episode of the Podcast</h3>
+                        <div class="icon-container">
+                            <i class="fa fa-play-circle mb-10" title="Play Podcast"></i>
+                            <i class="fas fa-trash-alt" title=""></i>
+                        </div>
+                    </div>
+                </div>
+                 <div class="queue-item">
+                    <img src="default-podcast.png" alt="Episode Title">
+                    <div class="queue-content">
+                        <h3>This is going to the title of the episode of the Podcast</h3>
+                        <div class="icon-container">
+                            <i class="fa fa-play-circle mb-10" title="Play Podcast"></i>
+                            <i class="fas fa-trash-alt" title=""></i>
+                        </div>
+                    </div>
+                </div>
+                 <div class="queue-item">
+                    <img src="default-podcast.png" alt="Episode Title">
+                    <div class="queue-content">
+                        <h3>This is going to the title of the episode of the Podcast</h3>
+                        <div class="icon-container">
+                            <i class="fa fa-play-circle mb-10" title="Play Podcast"></i>
+                            <i class="fas fa-trash-alt" title=""></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-
-    </div>
+    </div> <!-- End .page-wrapper -->
     <!-- script -->
     <script src="script.js"></script>
-
-
 
 </body>
 
