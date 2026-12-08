@@ -66,7 +66,7 @@ addEventListener('DOMContentLoaded', () => {
     resetButton.addEventListener('click',()=>{
         localStorage.removeItem('searchHistory');
         resetHistory();
-        searchInput.value = '';
+        searchInput.value = ''
     });
 
     loadSearchHistory();
