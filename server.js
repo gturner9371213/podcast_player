@@ -44,7 +44,7 @@ function generateAuthHeaders()
         headers:headers} );
 
         if (response.ok && response.headers.get('content-type').includes('application/json')){
-           const data = await response.text();
+           const data = await response.json();
            res.json(data);
         }
         else{
