@@ -193,8 +193,13 @@ button:hover {
     display: flex;
 }
 
+.pointer{
+    cursor: pointer;
+}
+
 .card img {
     width: 250px;
+    min-width: 250px;
     height: auto;
     background: rgb(102, 102, 122)
 }
@@ -226,6 +231,31 @@ button:hover {
     font-size: 0.6em;
     color: #7b7b7b;
     margin-top: 5px;
+}
+
+.card .pub-date-alt{
+    margin: 8px 0 7px 15px; 
+
+}
+
+/* icons */
+.icon-container{
+    display: flex;
+   
+}
+
+.icon-container i{
+    font-size: 31px;
+    color: rgb(102, 102, 122);
+    cursor: pointer;
+}
+
+.icon-container i:hover{
+    filter: brightness(60%);
+}
+
+.mr-10{
+    margin-right: 10px;
 }
 
 /* Player Container  ------------------------ */
@@ -392,17 +422,18 @@ button:hover {
     margin-bottom: 10px;
 }
 
-.icon-container{
-    display: flex;
+.queue-content.icon-container{
+    
     flex-direction: column;
     justify-content: space-between;
 }
 
-.icon-container i{
+.queue-content.icon-container i{
     font-size: 25px;
-    color: rgb(102, 102, 122);
-    cursor: pointer;
+   
 }
+
+
 /* Media Queries for smartphones and tablets */
 @media (max-width:1025px){
     html,body{
