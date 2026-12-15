@@ -547,7 +547,7 @@ addEventListener('DOMContentLoaded', () => {
             //player.duration = savedState.duration;
             formatTime(savedState.duration, durationEl);
             progress.style.width = `${(savedState.currentTime / savedState.duration) * 100}%`;
-            if(isOnMoblieDevice) navigateToPlayer(); 
+            if(isOnMoblieDevice()) navigateToPlayer(); 
 
         }
 
