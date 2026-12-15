@@ -277,6 +277,8 @@ addEventListener('DOMContentLoaded', () => {
                     }
                 });
 
+                handleImageLoad(25);
+
             }
 
             else {
@@ -321,6 +323,7 @@ addEventListener('DOMContentLoaded', () => {
         playBtnIcon.title = 'Play Podcast';
         playBtnIcon.addEventListener('click', () => {
             console.log("Played Episode", episode);
+            loadPodcast(episode);
         })
 
         const queueBtnIcon = document.createElement('i');
@@ -389,4 +392,167 @@ addEventListener('DOMContentLoaded', () => {
         listenhLink.classList.add('selected');
 
     }
+
+    // Player -----------------------// 
+    const image = document.getElementById('image');
+    const title = document.getElementById('title');
+    const datePublished = document.getElementById('datePublished');
+    const player = document.getElementById('player')
+    const currentTimeEl = document.getElementById('current-time');
+    const durationEl = document.getElementById('duration');
+    const progress = document.getElementById('progress');
+    const progressContainer = document.getElementById('progress-container');
+    const prevBtn = document.getElementById('prev');
+    const playBtn = document.getElementById('play');
+    const nextBtn = document.getElementById('next');
+
+
+    // Check if Playing
+    let isPlaying = false;
+
+    // Play
+    function playPodcast() {
+        isPlaying = true;
+        playBtn.classList.replace('fa-play', 'fa-pause');
+        playBtn.setAttribute('title', 'Pause');
+        player.play();
+    }
+
+    // Pause
+    function pausePodcast() {
+        isPlaying = false;
+        playBtn.classList.replace('fa-pause', 'fa-play');
+        playBtn.setAttribute('title', 'Play');
+        player.pause();
+    }
+
+    // Play or Pause Event Listener
+    playBtn.addEventListener('click', () => (isPlaying ? pausePodcast() : playPodcast()));
+
+    // Update Podcast Container
+    function loadPodcast(episode) {
+        currentTimeEl.style.display = 'none';
+        durationEl.style.display = 'none';
+
+        title.textContent = episode.title;
+        datePublished.textContent = `${episode.datePublished ? formatDate(episode.datePublished) : 'Not Available'}`;
+        player.src = episode.enclosureUrl;
+        image.src = episode.image || episode.feedImage || './default-podcast.png';
+
+        // Reset Player 
+        player.currentTime = 0;
+        progress.classList.add('loading');
+        currentTimeEl.textContent = '0:00';
+
+        player.addEventListener('loadedmetadata', () => {
+            const duration = player.duration;
+            currentTimeEl.style.display = 'block';
+            durationEl.style.display = 'block';
+            formatTime(duration, durationEl);
+            progress.classList.remove('loading');
+            playPodcast();
+        });
+    }
+    // Format Time 
+
+    function formatTime(time, elName) {
+        // Calculate Time 
+        const hours = Math.floor(time / 3600);
+        const minutes = Math.floor((time % 3600) / 60);
+        let seconds = Math.floor(time % 60);
+
+        // format seconds
+        if (seconds < 10) seconds = `0${seconds}`;
+
+        // format minutes 
+        const formattedMinutes = hours > 0 && minutes < 10 ? `0${minutes}` : minutes;
+
+        // Display the time on the player in hours:minutes:seconds or minutes:seconds
+        if (time) {
+            elName.textContent = hours > 0 ? `${hours}:${formattedMinutes}:${seconds}` : `${minutes}:${seconds}`;
+        }
+    }
+
+    // Skip forward  or go backwards 15 seconds 
+    function skipTime(amount) {
+        player.currentTime = Math.max(0, Math.min(player.duration, player.currentTime + amount));
+    }
+
+
+    // Update Progress Bar & Time
+    function updateProgressBar(e) {
+
+        const { duration, currentTime } = e.srcElement;
+        // Update progress bar width
+        const progressPercent = (currentTime / duration) * 100;
+        progress.style.width = `${progressPercent}%`;
+
+        // Format Time 
+        formatTime(duration, durationEl);
+        formatTime(currentTime, currentTimeEl);
+
+
+
+    }
+
+    // Set Progress Bar
+    function setProgressBar(e) {
+        const width = this.clientWidth;
+        const clickX = e.offsetX;
+        const { duration } = player;
+        player.currentTime = (clickX / width) * duration;
+    }
+
+    // Event Listeners
+    player.addEventListener('timeupdate', updateProgressBar);
+    progressContainer.addEventListener('click', setProgressBar);
+    prevBtn.addEventListener('click', () => skipTime(-15));
+    nextBtn.addEventListener('click', () => skipTime(15));
+    // Check if screen is 1025px
+
+    // Save Player state to local storage every 5 seconds 
+    function isOnMoblieDevice(){
+        return window.innerWidth < 1025;
+    }
+
+    setInterval(() => {
+        if (isPlaying) {
+            const playerState = {
+                title: title.textContent,
+                datePublished: datePublished.textContent,
+                currentTime: player.currentTime,
+                duration: player.duration,
+                image: image.src,
+                src: player.src
+
+
+
+            };
+            localStorage.setItem('playerState', JSON.stringify(playerState));
+        }
+
+    }, 5000)
+
+    // load saved player state from local storage
+
+    function loadplayerState() {
+        const savedState = JSON.parse(localStorage.getItem('playerState'));
+        if (savedState) {
+            title.textContent = savedState.title;
+            datePublished.textContent = savedState.datePublished;
+            player.src = savedState.src;
+            image.src = savedState.image;
+            player.currentTime = savedState.currentTime;
+            formatTime(savedState.currentTime, currentTimeEl);
+            //player.duration = savedState.duration;
+            formatTime(savedState.duration, durationEl);
+            progress.style.width = `${(savedState.currentTime / savedState.duration) * 100}%`;
+            if(isOnMoblieDevice) navigateToPlayer(); 
+
+        }
+
+    }
+
+    // on startup 
+    loadplayerState(); 
 });

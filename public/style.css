@@ -338,6 +338,19 @@ button:hover {
     transition: width 0.1s linear;
 }
 
+@keyframes loading-animation{
+    0%,100%{
+        width:0;
+    }
+    50% {
+        width:100%;
+    }
+}
+
+.loading{
+    animation: loading-animation 2s infinite ease-in-out;
+}
+
 .duration-wrapper {
     position: relative;
     top: -25px;
