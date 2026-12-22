@@ -537,6 +537,7 @@ addEventListener('DOMContentLoaded', () => {
             formatTime(duration, durationEl);
             progress.classList.remove('loading');
             playPodcast();
+            player.playbackRate = currentSpeed;
         }, { once: true });
     }
 
@@ -582,7 +583,75 @@ addEventListener('DOMContentLoaded', () => {
     progressContainer.addEventListener('click', setProgressBar);
     prevBtn.addEventListener('click', () => skipTime(-15));
     nextBtn.addEventListener('click', () => skipTime(15));
+    
+    // Playback Speed & Sleep Timer -----------//
+    const speedBtn = document.getElementById('speedBtn');
+    const sleepTimerSelect = document.getElementById('sleepTimer');
 
+
+    const speeds = [1, 1.25, 1.5, 1.75, 2];
+    let currentSpeed = parseFloat(localStorage.getItem('playbackSpeed')) || 1;
+    let sleepTimeoutId = null;
+    let sleepOnEnd = false;
+
+    const restartBtn = document.getElementById('restartBtn');
+    restartBtn.addEventListener('click', () => {
+        if (!player.src) return;
+        player.currentTime = 0;
+        progress.style.width = '0%';
+        formatTime(0, currentTimeEl);
+        if (!isPlaying) playPodcast();
+    });
+
+    function applyPlaybackSpeed(speed) {
+        currentSpeed = speed;
+        player.playbackRate = speed;
+        speedBtn.textContent = `${speed}x`;
+        speedBtn.classList.toggle('active', speed !== 1);
+        localStorage.setItem('playbackSpeed', speed);
+    }
+
+    speedBtn.addEventListener('click', () => {
+        const currentIndex = speeds.indexOf(currentSpeed);
+        const nextIndex = (currentIndex + 1) % speeds.length;
+        applyPlaybackSpeed(speeds[nextIndex]);
+    });
+
+    function clearSleepTimer() {
+        if (sleepTimeoutId) {
+            clearTimeout(sleepTimeoutId);
+            sleepTimeoutId = null;
+        }
+        sleepOnEnd = false;
+        sleepTimerSelect.classList.remove('active');
+    }
+
+    sleepTimerSelect.addEventListener('change', () => {
+        clearSleepTimer();
+        const value = sleepTimerSelect.value;
+
+        if (value === 'end') {
+            sleepOnEnd = true;
+            sleepTimerSelect.classList.add('active');
+        } else if (value !== '0') {
+            const minutes = parseInt(value, 10);
+            sleepTimerSelect.classList.add('active');
+            sleepTimeoutId = setTimeout(() => {
+                pausePodcast();
+                sleepTimerSelect.value = '0';
+                clearSleepTimer();
+            }, minutes * 60 * 1000);
+        }
+    });
+
+    player.addEventListener('ended', () => {
+        if (sleepOnEnd) {
+            pausePodcast();
+            sleepTimerSelect.value = '0';
+            clearSleepTimer();
+        }
+    });
+   
     // Save Player state to local storage every 5 seconds 
     function isOnMoblieDevice() {
         return window.innerWidth < 1025;
@@ -619,7 +688,9 @@ addEventListener('DOMContentLoaded', () => {
     }
 
     // on startup 
+    
     loadplayerState();
     loadQueue();
     loadTrendingPodcasts()
+    applyPlaybackSpeed(currentSpeed);
 });

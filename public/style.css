@@ -378,6 +378,38 @@ button:hover {
     position: relative;
     left: 3px;
 }
+/* Playback Controls (Speed & Timer) ----- */
+.playback-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: -6px;
+}
+
+.control-pill {
+    min-width: unset;
+    width: auto;
+    margin: 0;
+    padding: 5px 12px;
+    font-size: 13px;
+    border-radius: 20px;
+    background: #d5d8dc;
+    color: #242323;
+    border: 1px solid #b8bcc0;
+    cursor: pointer;
+    height: auto;
+}
+
+.control-pill:hover {
+    filter: brightness(0.95);
+}
+
+.control-pill.active {
+    background: cadetblue;
+    color: white;
+    border-color: cadetblue;
+}
 
 /* Queue --------------------------------- */
 .queue {

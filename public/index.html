@@ -46,7 +46,7 @@
         <!-- Main Container -->
         <div class="main-container">
             <!-- loader -->
-            <div id = "loader" class="loader-container">
+            <div id="loader" class="loader-container">
                 <i class="fas fa-podcast"></i>
             </div>
 
@@ -79,19 +79,35 @@
                             <span id="current-time">0:00</span>
                             <span id="duration">0:00</span>
                         </div>
-                    </div>
 
+
+                    </div>
                     <!-- Controls -->
                     <div class="player-controls">
                         <i class="fas fa-backward" id="prev" title="-15 seconds"></i>
                         <i class="fas fa-play main-button" id="play" title="Play"></i>
                         <i class="fas fa-forward" id="next" title="+15 seconds"></i>
                     </div>
+                    <!-- Playback Speed & Sleep Timer -->
+                    <div class="playback-controls">
+                        <button type="button" id="restartBtn" class="control-pill" title="Restart Episode">
+                            <i class="fas fa-undo"></i>
+                        </button>
+                        <button type="button" id="speedBtn" class="control-pill" title="Playback Speed">1x</button>
+                        <select id="sleepTimer" class="control-pill" title="Sleep Timer">
+                            <option value="0">Sleep: Off</option>
+                            <option value="15">15 min</option>
+                            <option value="30">30 min</option>
+                            <option value="60">60 min</option>
+                            <option value="end">End of Episode</option>
+                        </select>
+                    </div>
                 </div>
+
             </div>
             <!-- Queue -->
             <div class="queue">
-                
+
             </div>
         </div>
     </div> <!-- End .page-wrapper -->
