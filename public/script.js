@@ -195,6 +195,41 @@ addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // Load Trending Podcasts on startup
+    async function loadTrendingPodcasts(category = '') {
+        showLoader();
+        try {
+            const params = new URLSearchParams({ max: '20' });
+            if (category) params.append('cat', category);
+
+            const response = await fetch(`/api/trending?${params.toString()}`);
+            const data = await response.json();
+
+            responseContainer.textContent = '';
+
+            if (data.feeds && data.feeds.length > 0) {
+                data.feeds.forEach((podcast, index) => {
+                    const card = createCard(podcast);
+                    responseContainer.appendChild(card);
+
+                    if (index >= 25) {
+                        const cardImg = card.querySelector('img');
+                        cardImg.dataset.src = cardImg.src;
+                        cardImg.src = '';
+                    }
+                });
+                handleImageLoad(25);
+            } else {
+                responseContainer.innerText = 'No trending podcasts found.';
+                hideLoader();
+            }
+        } catch (error) {
+            console.error('Trending fetch failed:', error);
+            responseContainer.innerText = `Error: ${error.message}`;
+            hideLoader();
+        }
+    }
+
     // Create Podcast Card 
     function createCard(podcast) {
         const card = document.createElement('div');
@@ -216,34 +251,44 @@ addEventListener('DOMContentLoaded', () => {
         const description = document.createElement('p');
         description.innerText = podcast.description;
 
-        const episodeCount = document.createElement('p');
-        episodeCount.className = 'episode-count';
-        episodeCount.innerText = `Episode : ${podcast.episodeCount}`;
-
-        const publishedDate = document.createElement('p');
-        publishedDate.className = 'pub-date';
-        publishedDate.innerText = `Most Recent Episode : ${podcast.newestItemPubdate ? formatDate(podcast.newestItemPubdate) : 'Not Available'}`;
-
         content.appendChild(title);
         content.appendChild(description);
-        content.appendChild(episodeCount);
+
+        if (podcast.episodeCount) {
+            const episodeCount = document.createElement('p');
+            episodeCount.className = 'episode-count';
+            episodeCount.innerText = `Episode : ${podcast.episodeCount}`;
+            content.appendChild(episodeCount);
+        }
+
+        const publishedTimeStamp = podcast.newestItemPubdate || podcast.newestItemPublishTime;
+        const publishedDate = document.createElement('p');
+        publishedDate.className = 'pub-date';
+        publishedDate.innerText = `Most Recent Episode : ${publishedTimeStamp ? formatDate(publishedTimeStamp) : 'Not Available'}`;
         content.appendChild(publishedDate);
 
         card.appendChild(img);
         card.appendChild(content);
 
-        card.addEventListener('click', () => { loadEpisode(podcast.itunesId, podcast.episodeCount); });
+        // Fall back to Podcast Index feed id when itunesId is null
+        const id = podcast.itunesId || podcast.id;
+        const idType = podcast.itunesId ? 'itunes' : 'feed';
+        card.addEventListener('click', () => {
+            loadEpisode(id, podcast.episodeCount || 25, idType);
+        });
 
         return card;
     }
 
     // load episodes
-    async function loadEpisode(feedId, count) {
+    async function loadEpisode(feedId, count = 25, type = 'itunes') {
         if (!feedId) return;
 
         showLoader();
         try {
-            const response = await fetch(`/api/episodes?feedId=${encodeURIComponent(feedId)}&max=${count}`);
+            const response = await fetch(
+                `/api/episodes?feedId=${encodeURIComponent(feedId)}&max=${count}&type=${type}`
+            );
             const data = await response.json();
             console.log("API Data:", data);
             responseContainer.textContent = '';
@@ -263,7 +308,7 @@ addEventListener('DOMContentLoaded', () => {
 
                 handleImageLoad(25);
             } else {
-                console.log("else block:", data.feeds);
+                console.log("else block:", data);
                 responseContainer.innerText = "Results not found.";
                 hideLoader();
             }
@@ -315,7 +360,7 @@ addEventListener('DOMContentLoaded', () => {
         description.innerHTML = episode.description;
 
         const publishedDate = document.createElement('p');
-        publishedDate.className = 'pub-date pub-date alt';
+        publishedDate.className = 'pub-date pub-date-alt';
         publishedDate.innerText = `Published : ${episode.datePublished ? formatDate(episode.datePublished) : 'Not Available'}`;
 
         iconContainer.appendChild(playBtnIcon);
@@ -492,7 +537,7 @@ addEventListener('DOMContentLoaded', () => {
             formatTime(duration, durationEl);
             progress.classList.remove('loading');
             playPodcast();
-        });
+        }, { once: true });
     }
 
     // Format Time 
@@ -576,4 +621,5 @@ addEventListener('DOMContentLoaded', () => {
     // on startup 
     loadplayerState();
     loadQueue();
+    loadTrendingPodcasts()
 });
