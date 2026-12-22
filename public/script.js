@@ -538,6 +538,7 @@ addEventListener('DOMContentLoaded', () => {
             progress.classList.remove('loading');
             playPodcast();
             player.playbackRate = currentSpeed;
+            updateMediaSession(episode);
         }, { once: true });
     }
 
@@ -651,6 +652,29 @@ addEventListener('DOMContentLoaded', () => {
             clearSleepTimer();
         }
     });
+
+    // Media Session API (Hardware Keys & OS Controls) -----//
+    function updateMediaSession(episode) {
+        if (!('mediaSession' in navigator)) return;
+
+        const artworkUrl = episode.image || episode.feedImage || './default-podcast.png';
+
+        navigator.mediaSession.metadata = new MediaMetadata({
+            title: episode.title || 'Podcast Episode',
+            artist: episode.feedTitle || datePublished.textContent || 'Podcast Player',
+            artwork: [{ src: artworkUrl, sizes: '512x512', type: 'image/png' }]
+        });
+
+        navigator.mediaSession.setActionHandler('play', playPodcast);
+        navigator.mediaSession.setActionHandler('pause', pausePodcast);
+        navigator.mediaSession.setActionHandler('seekbackward', () => skipTime(-15));
+        navigator.mediaSession.setActionHandler('seekforward', () => skipTime(15));
+        navigator.mediaSession.setActionHandler('seekto', (details) => {
+            if (details.seekTime !== undefined && Number.isFinite(player.duration)) {
+                player.currentTime = details.seekTime;
+            }
+        });
+    }
    
     // Save Player state to local storage every 5 seconds 
     function isOnMoblieDevice() {
