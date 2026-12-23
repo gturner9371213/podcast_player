@@ -39,6 +39,30 @@ body {
 }
 
 .nav-list {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    margin-right: 25px;
+    gap: 15px;
+}
+
+.nav-list span {
+    font-size: 18px;
+    color: white;
+    padding-bottom: 3px;
+    cursor: pointer;
+}
+
+.nav-list span:hover {
+    text-decoration: underline;
+}
+
+#homeLink {
+    display: inline-block;
+}
+
+#searchLink,
+#listenLink {
     display: none;
 }
 
@@ -232,6 +256,16 @@ button:hover {
     margin: 8px 0 7px 15px;
 }
 
+.load-more-btn {
+    display: none;
+    margin: 15px auto 0;
+    padding: 10px 24px;
+    background: cadetblue;
+    color: white;
+    border-radius: 20px;
+    width: auto;
+}
+
 /* Icons --------------------------------- */
 .icon-container {
     display: flex;
@@ -378,6 +412,7 @@ button:hover {
     position: relative;
     left: 3px;
 }
+
 /* Playback Controls (Speed & Timer) ----- */
 .playback-controls {
     display: flex;
@@ -490,26 +525,17 @@ button:hover {
     }
 
     .nav-list {
-        position: relative;
-        display: flex;
-        top: 3px;
-        left: -4px;
+        gap: 15px;
+        margin-right: 15px;
     }
 
     .nav-title {
         font-size: 20px;
     }
 
-    .nav-list span {
-        font-size: 18px;
-        color: white;
-        position: relative;
-        left: 25px;
-        padding-bottom: 3px;
-    }
-
-    .nav-list span:first-child {
-        margin-right: 10px;
+    #searchLink,
+    #listenLink {
+        display: inline-block;
     }
 
     .nav-list .selected {

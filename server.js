@@ -51,6 +51,7 @@ function generateAuthHeaders() {
 
 // Helper function that will handle Podcast Index API request + caching 
 async function fetchFromPodcastIndex(cacheKey, url, res) {
+  res.set('Cache-Control', 'no-store')
   const cachedData = getCached(cacheKey);
   if (cachedData) {
     res.set('X-Cache', 'HIT')
@@ -93,7 +94,7 @@ app.get('/api/search',  (req, res) => {
 app.get('/api/episodes',  (req, res) => {
   const feedId = req.query.feedId || req.query.id;
   const type = req.query.type || 'itunes'
-  const max = Math.min(Math.max(parseInt(req.query.max, 10) || 25, 1), 100);
+  const max = Math.min(Math.max(parseInt(req.query.max, 10) || 25, 1), 1000);
 
   if (!feedId) {
     return res.status(400).json('FeedID parameter is required');

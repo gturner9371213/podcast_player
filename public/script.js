@@ -12,6 +12,15 @@ addEventListener('DOMContentLoaded', () => {
     // Track queued episodes in memory
     let queueItems = [];
 
+    // Episode filter, sort & pagination state
+    const episodeControls = document.getElementById('episodeControls');
+    const episodeFilter = document.getElementById('episodeFilter');
+    const episodeSort = document.getElementById('episodeSort');
+    const loadMoreBtn = document.getElementById('loadMoreBtn');
+    const EPISODES_PER_PAGE = 25;
+    let currentEpisodes = [];
+    let visibleEpisodeCount = EPISODES_PER_PAGE;
+
     // reset Search History 
     function resetHistory() {
         searchHistory.innerText = '';
@@ -160,6 +169,8 @@ addEventListener('DOMContentLoaded', () => {
             return;
         }
         showLoader();
+        episodeControls.style.display = 'none';
+        loadMoreBtn.style.display = 'none';
 
         try {
             const response = await fetch(`/api/search?q=${encodeURIComponent(searchTerm)}`);
@@ -198,6 +209,8 @@ addEventListener('DOMContentLoaded', () => {
     // Load Trending Podcasts on startup
     async function loadTrendingPodcasts(category = '') {
         showLoader();
+        episodeControls.style.display = 'none';
+        loadMoreBtn.style.display = 'none';
         try {
             const params = new URLSearchParams({ max: '20' });
             if (category) params.append('cat', category);
@@ -280,6 +293,68 @@ addEventListener('DOMContentLoaded', () => {
         return card;
     }
 
+    // Render filtered, sorted & paginated episodes
+    function renderEpisodes() {
+        const query = episodeFilter.value.trim().toLowerCase();
+        const sortOrder = episodeSort.value;
+
+        const filtered = currentEpisodes.filter(ep => {
+            const title = (ep.title || '').toLowerCase();
+            const desc = (ep.description || '').toLowerCase();
+            return title.includes(query) || desc.includes(query);
+        });
+
+        filtered.sort((a, b) => {
+            const dateA = a.datePublished || 0;
+            const dateB = b.datePublished || 0;
+            return sortOrder === 'oldest' ? dateA - dateB : dateB - dateA;
+        });
+
+        responseContainer.textContent = '';
+        const toShow = filtered.slice(0, visibleEpisodeCount);
+
+        if (toShow.length > 0) {
+            toShow.forEach((episode, index) => {
+                const card = createEpisodeCard(episode);
+                responseContainer.appendChild(card);
+
+                if (index >= 25) {
+                    const cardImg = card.querySelector('img');
+                    cardImg.dataset.src = cardImg.src;
+                    cardImg.src = '';
+                }
+            });
+            handleImageLoad(25);
+        } else {
+            responseContainer.innerText = 'No episodes match your filter.';
+            hideLoader();
+        }
+
+        const remaining = filtered.length - toShow.length;
+        if (remaining > 0) {
+            loadMoreBtn.style.display = 'block';
+            loadMoreBtn.textContent = `Load More Episodes (${remaining} remaining)`;
+        } else {
+            loadMoreBtn.style.display = 'none';
+        }
+    }
+
+    episodeFilter.addEventListener('input', () => {
+        visibleEpisodeCount = EPISODES_PER_PAGE;
+        renderEpisodes();
+    });
+
+    episodeSort.addEventListener('change', () => {
+        visibleEpisodeCount = EPISODES_PER_PAGE;
+        renderEpisodes();
+    });
+
+    loadMoreBtn.addEventListener('click', () => {
+        visibleEpisodeCount += EPISODES_PER_PAGE;
+        renderEpisodes();
+    });
+
+    // load episodes
     // load episodes
     async function loadEpisode(feedId, count = 25, type = 'itunes') {
         if (!feedId) return;
@@ -294,19 +369,12 @@ addEventListener('DOMContentLoaded', () => {
             responseContainer.textContent = '';
 
             if (data.items && data.items.length > 0) {
-                console.log("Episodes :", data.items);
-                data.items.forEach((episode, index) => {
-                    const card = createEpisodeCard(episode);
-                    responseContainer.appendChild(card);
-
-                    if (index >= 25) {
-                        const cardImg = card.querySelector('img');
-                        cardImg.dataset.src = cardImg.src;
-                        cardImg.src = '';
-                    }
-                });
-
-                handleImageLoad(25);
+                currentEpisodes = data.items;
+                episodeFilter.value = '';
+                episodeSort.value = 'newest';
+                visibleEpisodeCount = EPISODES_PER_PAGE;
+                episodeControls.style.display = 'flex';
+                renderEpisodes();
             } else {
                 console.log("else block:", data);
                 responseContainer.innerText = "Results not found.";
@@ -318,7 +386,6 @@ addEventListener('DOMContentLoaded', () => {
             hideLoader();
         }
     }
-
     // Create Episode Card
     function createEpisodeCard(episode) {
         const card = document.createElement('div');
@@ -453,14 +520,29 @@ addEventListener('DOMContentLoaded', () => {
     }
 
     // Navigation 
+    const homeLink = document.getElementById('homeLink');
     const searchLink = document.getElementById('searchLink');
     const listenhLink = document.getElementById('listenLink');
     const searchContainer = document.querySelector('.search-container');
     const mainContainer = document.querySelector('.main-container');
     const playerContainer = document.querySelector('.player-container');
 
+    homeLink.addEventListener('click', navigateToHome);
     searchLink.addEventListener('click', navigateToSearch);
     listenhLink.addEventListener('click', navigateToPlayer);
+
+    function navigateToHome() {
+        searchInput.value = '';
+        episodeControls.style.display = 'none';
+        loadMoreBtn.style.display = 'none';
+        if (isOnMoblieDevice()) {
+            navigateToSearch();
+        } else {
+            searchLink.classList.add('selected');
+            listenhLink.classList.remove('selected');
+        }
+        loadTrendingPodcasts();
+    }
 
     function navigateToSearch() {
         searchContainer.style.display = 'flex';
@@ -584,7 +666,7 @@ addEventListener('DOMContentLoaded', () => {
     progressContainer.addEventListener('click', setProgressBar);
     prevBtn.addEventListener('click', () => skipTime(-15));
     nextBtn.addEventListener('click', () => skipTime(15));
-    
+
     // Playback Speed & Sleep Timer -----------//
     const speedBtn = document.getElementById('speedBtn');
     const sleepTimerSelect = document.getElementById('sleepTimer');
@@ -675,7 +757,7 @@ addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-   
+
     // Save Player state to local storage every 5 seconds 
     function isOnMoblieDevice() {
         return window.innerWidth < 1025;
@@ -712,7 +794,7 @@ addEventListener('DOMContentLoaded', () => {
     }
 
     // on startup 
-    
+
     loadplayerState();
     loadQueue();
     loadTrendingPodcasts()
